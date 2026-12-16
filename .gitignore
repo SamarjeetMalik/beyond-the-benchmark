@@ -1,0 +1,5 @@
+pilot/public_data/metr_dev_rct/
+pilot/public_data/metr_th11/
+__pycache__/
+*.pyc
+.DS_Store
