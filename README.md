@@ -1,6 +1,6 @@
 # Reproduction code: "Beyond the Benchmark: Measuring Researcher-Time Displacement When AI Tasks Fail"
 
-Regenerates the numbers, tables and figures in the CALE-AI 2027 camera-ready paper and its supplement, except two exploratory checks listed at the top of the supplement (BCa and 2,000-resample rows of Table S1; the developer-stratified estimate).
+Regenerates the computed numbers, tables and figures in the CALE-AI 2027 camera-ready paper, its extended (arXiv) version and the supplement. Release v1.1 adds three scripts for results that v1.0 did not cover: two exploratory checks recovered verbatim from the original runs (`figures/bca_check.py`, the developer-stratified part of `pilot/rct_robustness.py`) and the descriptive counts (`pilot/descriptive_counts.py`).
 
 ## Data (not redistributed; no license declared by METR)
 Download into `pilot/public_data/` (exact commits; verify with `shasum -a 256 -c SHA256SUMS`):
@@ -13,9 +13,12 @@ Python 3.12; `pip install -r requirements.txt` (numpy, scipy, matplotlib; versio
 ## Commands (run from the project root)
 | Output in paper | Command | Seed |
 |---|---|---|
-| Earlier figure drafts (superseded by the camera-ready script below) | `python figures/make_figures.py` and `python -c "import sys; sys.path.insert(0,'figures'); import make_figures as m; m.fig_power_column()"` | 20261021 |
+| Earlier figure drafts (superseded by the camera-ready script below); its `[fig5] … delta 0.0` lines give Table S1's 400-resample percentile rates at n = 10 (11.6%, 20.2%) | `python figures/make_figures.py` and `python -c "import sys; sys.path.insert(0,'figures'); import make_figures as m; m.fig_power_column()"` | 20261021 |
 | Section 4.1 and supplement "Developer-trial robustness" (−22.1%, BCa interval, p = 0.026) | `python -I pilot/public_analysis.py` → `pilot/public_data/report.md` | 20261022 |
 | Section 4.2, Table 3, Table S2, (κ, α) values; inputs to Figs. 4, 6, 7, S1 | `python -I pilot/robustness_analysis.py` → `pilot/public_data/robustness.md` | 20261023 |
+| Supplement "Developer-trial robustness": missing post-review time (16; 9 AI, 7 no-AI), complete-case −25.8%, imputed −21.9%, developer-stratified −23% | `python -I pilot/rct_robustness.py` (stdout) | none (deterministic) |
+| Section 4.2–4.3 descriptive counts (228 tasks, 79 families, 66 SWAA, 162/66 baselines, 31 tasks ≥ 8 h, 773 human runs, ρ = +0.63, SWAA 0.02% of hours), Table S2, leave-one-family-out bound | `python -I pilot/descriptive_counts.py` (stdout) | none (deterministic) |
+| Table S1, n = 10: percentile (2,000 resamples) 11.5% / 19.5%, BCa 11.7% / 18.4% | `python -I figures/bca_check.py` (stdout; no data needed) | 31 |
 | Calibrated power (Section 5, Fig. 8, Table S1) | `python -I figures/power_calibrated.py` → `figures/power_calibrated.json` | 20261122 |
 | Camera-ready additions: tasks without SWAA, cross-model trend, failure shares (Section 4.2, Table 3, Fig. 5, Table S3) | `python -I pilot/camera_ready_analysis.py` → `pilot/public_data/camera_ready.json` | 20261210 |
 | Main-text Figs. 2–8 and supplementary Figs. S1–S4 (run last; draws from the saved results above; Fig. S2 is a fixed-seed simulation) | `python -I figures/camera_ready_figures.py` → `figures/cr_*.pdf` | 20261211 (Fig. S2), 5 (Fig. S3 bands) |
