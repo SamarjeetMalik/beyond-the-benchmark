@@ -197,7 +197,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
         fig, (a, b) = plt.subplots(2, 1, figsize=(SUPP_W, height), layout="constrained")
     else:
         fig, (a, b) = plt.subplots(1, 2, figsize=(mf.FULL_W, height), sharey=True, layout="constrained")
-    fig.get_layout_engine().set(w_pad=0.015, h_pad=0.03, wspace=0.03, hspace=0.04)
+    fig.get_layout_engine().set(w_pad=0.015, h_pad=0.01 if stacked else 0.03, wspace=0.03, hspace=0.015 if stacked else 0.04)
     succ = {m: R[f"{m}|all|equal"]["point"]["r_bar"] for m in MODELS}
     for ax, key, ref, lab, reflab in [(a, "rho", 0, r"Spearman $\rho(h_i,\ 1-p_i)$", "no association"),
                                       (b, "hf", 1, r"$\bar h_F/\bar h$, log scale (1 = failed tasks of average cost)",
@@ -205,7 +205,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
         for k in range(len(MODELS)):
             if k % 2 == 0:
                 ax.axhspan(k - 0.5, k + 0.5, color="#f4f3ee", lw=0, zorder=0)
-        for off, get, col, mk, mfc, lab_s in series:
+        for off, get, col, mk, mfc, lab_s, *ls in series:
             for yi, m in zip(y, MODELS):
                 d = get(m)
                 if d is None:
@@ -217,8 +217,10 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
                     ax.text(0.012, yi + off, "n/a", transform=ax.get_yaxis_transform(),
                             fontsize=6.8, color=mf.INK2, ha="left", va="center")
                     continue
-                ax.errorbar(v, yi + off, xerr=[[v - lo], [hi - v]], fmt=mk, ms=ms, color=col, ecolor=col,
-                            elinewidth=elw, capsize=0, mfc=mfc, mew=0.9, zorder=3)
+                eb = ax.errorbar(v, yi + off, xerr=[[v - lo], [hi - v]], fmt=mk, ms=ms, color=col, ecolor=col,
+                                 elinewidth=elw, capsize=0, mfc=mfc, mew=0.9, zorder=3)
+                if ls:
+                    eb[2][0].set_linestyle(ls[0])
         ax.axvline(ref, **REF)
         ax.text(ref, -0.75, f" {reflab}", fontsize=6.8, color=mf.INK2, ha="left", va="center")
         ax.set_xlabel(lab)
@@ -245,8 +247,8 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
     b.minorticks_off()
     a.set_title(title_a, loc="left")
     b.set_title("(b) Relative cost of the failed tasks", loc="left")
-    handles = [Line2D([], [], marker=mk, color=col, mfc=mfc, ls="-", lw=elw, ms=ms + 0.3, label=lab_s)
-               for _, _, col, mk, mfc, lab_s in series]
+    handles = [Line2D([], [], marker=mk, color=col, mfc=mfc, ls=(ls[0] if ls else "-"), lw=elw, ms=ms + 0.3,
+                      label=lab_s) for _, _, col, mk, mfc, lab_s, *ls in series]
     fig.legend(handles=handles, loc="outside upper center" if stacked else "outside lower center",
                ncol=2 if stacked else min(4, len(series)), fontsize=7, handletextpad=0.4, columnspacing=1.4)
     save(fig, name)
@@ -274,10 +276,10 @@ def forest():
 
 def forest_supp():
     _forest([(0.33, _r("all"), mf.BLUE, "o", mf.BLUE, "all 228 tasks, equal weights"),
-             (0.11, _r("all", "family"), mf.INK2, "s", "white", "all 228 tasks, family weights"),
-             (-0.11, _r("measured"), mf.INK, "D", "white", "162 tasks with measured baselines"),
+             (0.11, _r("all", "family"), mf.INK2, "s", "white", "all 228 tasks, family weights", (0, (3, 1.2))),
+             (-0.11, _r("measured"), mf.INK, "D", "white", "162 tasks with measured baselines", (0, (1, 1))),
              (-0.33, _cr_hcast, mf.INK, "P", mf.INK, "162 HCAST + RE-Bench tasks")],
-            "cr_S4_forest_all.pdf", "(a) Failure–cost rank correlation", 8.3, xmax=11.5, stacked=True, ms=3.0, elw=0.8)
+            "cr_S4_forest_all.pdf", "(a) Failure–cost rank correlation", 8.15, xmax=11.5, stacked=True, ms=3.0, elw=0.8)
 
 
 # ------------------------------------------------------------------ Figure 5
@@ -441,8 +443,8 @@ def power():
     n80 = np.exp(np.interp(0.8, [p20[k - 1], p20[k]], np.log([n[k - 1], n[k]])))
     a.plot([n80, n80], [0, 0.8], color=SEQ[1], lw=0.7, ls=":")
     a.plot(n80, 0.8, "o", ms=5, mfc="white", mec=SEQ[1], mew=1.3, zorder=6)
-    a.text(n80 * 1.06, 0.03, f"≈{n80:.0f}", fontsize=6.8, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
-    fig.text(0.5, 0.005, f"Open circle: 80% power, 20% saving, ≈{n80:.0f} tasks (moderate heterogeneity)",
+    a.text(n80 * 1.06, 0.03, "≈100", fontsize=6.8, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
+    fig.text(0.5, 0.005, "Open circle: 80% power, 20% saving, ≈100 tasks (moderate heterogeneity)",
              fontsize=6.4, color=SEQ[2], ha="center", va="bottom")
     a.set_ylim(0, 1.03)
     a.set_xlim(8, 480)
