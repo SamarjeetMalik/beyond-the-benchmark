@@ -1,6 +1,6 @@
-# Reproduction code: "Beyond the Benchmark: Measuring Researcher-Time Displacement When AI Tasks Fail"
+# Reproduction code: "Beyond the Benchmark: How to Measure Whether AI Saves Researcher Time Once Its Failures Are Counted"
 
-Regenerates the computed numbers, tables and figures in the CALE-AI 2027 camera-ready paper, its extended (arXiv) version and the supplement. Release v1.1 adds three scripts for results that v1.0 did not cover: two exploratory checks recovered verbatim from the original runs (`figures/bca_check.py`, the developer-stratified part of `pilot/rct_robustness.py`) and the descriptive counts (`pilot/descriptive_counts.py`). Release v1.2 restyles the camera-ready figures (`figures/camera_ready_figures.py`: larger type, colour-blind-safe model colours with marker shapes, stacked Fig. S4, an open marker instead of a zero-width band for the 0/5 bin of Fig. S3); no data, calculation or plotted value changed. Release v1.3 refines Figs. 4, 8, S2 and S4 (row spacing, interval weight, an explicit 93-task annotation in Fig. 8, label placement in Fig. S2); again no value changed. Release v1.4 labels the 80%-power point of Fig. 8 as about 100 tasks (as in the text and Table S1), adds dashed and dotted intervals to Fig. S4 and fits it to its page; no value changed.
+Regenerates the computed numbers, tables and figures in the CALE-AI 2027 camera-ready paper, its extended (arXiv) version and the supplement. Release v1.1 adds three scripts for results that v1.0 did not cover: two exploratory checks recovered verbatim from the original runs (`figures/bca_check.py`, the developer-stratified part of `pilot/rct_robustness.py`) and the descriptive counts (`pilot/descriptive_counts.py`). Release v1.2 restyles the camera-ready figures (`figures/camera_ready_figures.py`: larger type, colour-blind-safe model colours with marker shapes, stacked Fig. S4, an open marker instead of a zero-width band for the 0/5 bin of Fig. S3); no data, calculation or plotted value changed. Release v1.3 refines Figs. 4, 8, S2 and S4 (row spacing, interval weight, an explicit 93-task annotation in Fig. 8, label placement in Fig. S2); again no value changed. Release v1.4 labels the 80%-power point of Fig. 8 as about 100 tasks (as in the text and Table S1), adds dashed and dotted intervals to Fig. S4 and fits it to its page; no value changed. Release v1.5 polishes labels, legends, colours and one axis range across the figures after independent review, and updates the paper title; no value changed.
 
 ## Data (not redistributed; no license declared by METR)
 Download into `pilot/public_data/` (exact commits; verify with `shasum -a 256 -c SHA256SUMS`):
@@ -29,7 +29,7 @@ Model-to-run mapping: model aliases are METR's `alias` field; per-task success p
 unless stated; family weight = 1/sqrt(tasks in family).
 
 ## Paper
-M. R. Ashiya, S. Malik, A. Yadav, V. Sharma. "Beyond the Benchmark: Measuring Researcher-Time Displacement When AI Tasks Fail." CALE-AI Workshop at AAAI 2027 (non-archival).
+M. R. Ashiya, S. Malik, A. Yadav, V. Sharma. "Beyond the Benchmark: How to Measure Whether AI Saves Researcher Time Once Its Failures Are Counted." CALE-AI Workshop at AAAI 2027 (non-archival).
 
 ## License
 Code: MIT (see `LICENSE`). The METR data are not covered and are not included.
