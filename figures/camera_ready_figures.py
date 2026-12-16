@@ -524,7 +524,7 @@ def correlation_sim(reps=10000, seed=20261211):
             bbox=dict(fc="white", ec="none", pad=0.3, alpha=0.9))
     ax.set_xlim(-0.6, 0.95)
     ax.set_xlabel("Latent failure–cost association $\\rho_{\\mathrm{latent}}$ (simulation parameter;\n"
-                  "not the observed Spearman $\\rho$ of main-text Figure 4)")
+                  "not the observed Spearman $\\rho$ of Figure 4)")
     ax.set_ylabel("Portfolio NRTD (true saving)")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: minus(f"{v:+.0%}") if abs(v) > 1e-9 else "0%"))
     mf.grid(ax)
