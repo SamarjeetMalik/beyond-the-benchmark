@@ -191,7 +191,7 @@ def bias_map():
 
 
 # ------------------------------------------------------------------ Figure 4 and S4
-def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6):
+def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=1.0):
     y = np.arange(len(MODELS))[::-1].astype(float)
     if stacked:
         fig, (a, b) = plt.subplots(2, 1, figsize=(SUPP_W, height), layout="constrained")
@@ -218,7 +218,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6):
                             fontsize=6.8, color=mf.INK2, ha="left", va="center")
                     continue
                 ax.errorbar(v, yi + off, xerr=[[v - lo], [hi - v]], fmt=mk, ms=ms, color=col, ecolor=col,
-                            elinewidth=1.0, capsize=0, mfc=mfc, mew=0.9, zorder=3)
+                            elinewidth=elw, capsize=0, mfc=mfc, mew=0.9, zorder=3)
         ax.axvline(ref, **REF)
         ax.text(ref, -0.75, f" {reflab}", fontsize=6.8, color=mf.INK2, ha="left", va="center")
         ax.set_xlabel(lab)
@@ -245,7 +245,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6):
     b.minorticks_off()
     a.set_title(title_a, loc="left")
     b.set_title("(b) Relative cost of the failed tasks", loc="left")
-    handles = [Line2D([], [], marker=mk, color=col, mfc=mfc, ls="-", lw=1.0, ms=ms + 0.3, label=lab_s)
+    handles = [Line2D([], [], marker=mk, color=col, mfc=mfc, ls="-", lw=elw, ms=ms + 0.3, label=lab_s)
                for _, _, col, mk, mfc, lab_s in series]
     fig.legend(handles=handles, loc="outside upper center" if stacked else "outside lower center",
                ncol=2 if stacked else min(4, len(series)), fontsize=7, handletextpad=0.4, columnspacing=1.4)
@@ -267,17 +267,17 @@ def _cr_hcast(m):
 
 
 def forest():
-    _forest([(0.17, _r("all"), mf.BLUE, "o", mf.BLUE, "all 228 tasks (95% interval)"),
-             (-0.17, _r("ge1h"), mf.INK, "^", "white", "73 tasks of at least 1 hour (95% interval)")],
-            "cr_forest.pdf", "(a) Failure–cost rank correlation", 3.15)
+    _forest([(0.19, _r("all"), mf.BLUE, "o", mf.BLUE, "all 228 tasks (95% interval)"),
+             (-0.19, _r("ge1h"), mf.INK, "^", "white", "73 tasks of at least 1 hour (95% interval)")],
+            "cr_forest.pdf", "(a) Failure–cost rank correlation", 3.3, elw=1.25)
 
 
 def forest_supp():
-    _forest([(0.3, _r("all"), mf.BLUE, "o", mf.BLUE, "all 228 tasks, equal weights"),
-             (0.1, _r("all", "family"), mf.INK, "s", "white", "all 228 tasks, family weights"),
-             (-0.1, _r("measured"), mf.INK, "D", "white", "162 tasks with measured baselines"),
-             (-0.3, _cr_hcast, mf.INK, "P", mf.INK, "162 HCAST + RE-Bench tasks")],
-            "cr_S4_forest_all.pdf", "(a) Failure–cost rank correlation", 7.6, xmax=11.5, stacked=True, ms=3.2)
+    _forest([(0.33, _r("all"), mf.BLUE, "o", mf.BLUE, "all 228 tasks, equal weights"),
+             (0.11, _r("all", "family"), mf.INK2, "s", "white", "all 228 tasks, family weights"),
+             (-0.11, _r("measured"), mf.INK, "D", "white", "162 tasks with measured baselines"),
+             (-0.33, _cr_hcast, mf.INK, "P", mf.INK, "162 HCAST + RE-Bench tasks")],
+            "cr_S4_forest_all.pdf", "(a) Failure–cost rank correlation", 8.3, xmax=11.5, stacked=True, ms=3.0, elw=0.8)
 
 
 # ------------------------------------------------------------------ Figure 5
@@ -427,9 +427,9 @@ def power():
     rows = [r for r in P["rows"] if r["s"] == 0.5]
     n = np.array([r["n"] for r in rows])
     reps = P["reps_evaluation"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 2.3), layout="constrained",
+    fig, (a, b) = plt.subplots(1, 2, figsize=(COL_W, 2.4), layout="constrained",
                                gridspec_kw=dict(width_ratios=[1.3, 1]))
-    fig.get_layout_engine().set(w_pad=0.015, h_pad=0.015, wspace=0.06)
+    fig.get_layout_engine().set(w_pad=0.015, h_pad=0.015, wspace=0.06, rect=(0, 0.057, 1, 0.943))
     EFF = [(10, SEQ[0], "v"), (20, SEQ[1], "o"), (30, SEQ[2], "^")]       # marker shape = effect size
     for d, col, mk in EFF:
         a.plot(n, [r[f"power_nominal_{d}"] for r in rows], color=col, lw=0.9, ls=(0, (3, 1.6)), marker=mk, ms=2.6,
@@ -442,6 +442,8 @@ def power():
     a.plot([n80, n80], [0, 0.8], color=SEQ[1], lw=0.7, ls=":")
     a.plot(n80, 0.8, "o", ms=5, mfc="white", mec=SEQ[1], mew=1.3, zorder=6)
     a.text(n80 * 1.06, 0.03, f"≈{n80:.0f}", fontsize=6.8, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
+    fig.text(0.5, 0.005, f"Open circle: 80% power, 20% saving, ≈{n80:.0f} tasks (moderate heterogeneity)",
+             fontsize=6.4, color=SEQ[2], ha="center", va="bottom")
     a.set_ylim(0, 1.03)
     a.set_xlim(8, 480)
     a.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
@@ -506,10 +508,9 @@ def correlation_sim(reps=10000, seed=20261211):
     ax.text(0.92, naive + 0.012, "reported (naive) NRTD, fixed at +20%", fontsize=6.8, color=mf.INK2, ha="right")
     ax.axhline(0, color=mf.INK2, linewidth=0.8)
     ax.axvline(0, color=mf.GRID, linewidth=0.8)
-    ax.text(0.93, ax.get_ylim()[1] - 0.01, "a model parameter, not the observed\nSpearman ρ of main-text Figure 4",
-            fontsize=6.5, color=mf.INK2, ha="right", va="top", style="italic", linespacing=1.05)
     ax.set_xlim(-0.6, 0.95)
-    ax.set_xlabel(r"Latent failure–cost association $\rho_{\mathrm{latent}}$ (simulation parameter)")
+    ax.set_xlabel("Latent failure–cost association $\\rho_{\\mathrm{latent}}$ (simulation parameter;\n"
+                  "not the observed Spearman $\\rho$ of main-text Figure 4)")
     ax.set_ylabel("Portfolio NRTD (true saving)")
     ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: minus(f"{v:+.0%}") if abs(v) > 1e-9 else "0%"))
     mf.grid(ax)
