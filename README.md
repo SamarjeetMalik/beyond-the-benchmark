@@ -27,3 +27,6 @@ unless stated; family weight = 1/sqrt(tasks in family).
 
 ## Paper
 M. R. Ashiya, S. Malik, A. Yadav, V. Sharma. "Beyond the Benchmark: Measuring Researcher-Time Displacement When AI Tasks Fail." CALE-AI Workshop at AAAI 2027 (non-archival).
+
+## License
+Code: MIT (see `LICENSE`). The METR data are not covered and are not included.
