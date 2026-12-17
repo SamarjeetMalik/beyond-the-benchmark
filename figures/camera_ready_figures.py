@@ -253,12 +253,12 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
         mf.grid(ax, "x")
     for ax in ([x for x in (a, b) if x is not None] if (stacked or only) else (a,)):
         ax.set_yticklabels([short(m) for m in MODELS], fontsize=7, color=mf.INK)
-        ax.tick_params(axis="y", pad=22)
+        ax.tick_params(axis="y", pad=25)
         for yi, m in zip(y, MODELS):                               # aligned success-rate column
-            ax.text(-0.006, yi, f"{succ[m]:.0%}", transform=ax.get_yaxis_transform(), fontsize=ANN,
-                    color=mf.INK2, ha="right", va="center")
-        ax.text(-0.006, len(MODELS) - 0.45, "success", transform=ax.get_yaxis_transform(), fontsize=ANN,
-                color=mf.INK2, ha="right", va="bottom", style="italic")
+            ax.annotate(f"{succ[m]:.0%}", (0, yi), xycoords=ax.get_yaxis_transform(), xytext=(-4.5, 0),
+                        textcoords="offset points", fontsize=ANN, color=mf.INK2, ha="right", va="center")
+        ax.annotate("success", (0, len(MODELS) - 0.45), xycoords=ax.get_yaxis_transform(), xytext=(-4.5, 0),
+                    textcoords="offset points", fontsize=ANN, color=mf.INK2, ha="right", va="bottom", style="italic")
     if a is not None:
         a.set_xlim(xmin_a, 1.0)
         a.set_xticks([v for v in (-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0) if v >= xmin_a])
@@ -424,7 +424,7 @@ def breakeven():
     op = R["Claude Opus 4.6 (Inspect)|all|equal"]["point"]
     mask = kap < op["r_bar"]
     ax.fill_between(kap[mask], (1 - kap[mask]) / op["phi"], 2.5, color=LOSS_FILL, alpha=0.25, lw=0)
-    ax.text(0.24, 2.36, "Claude Opus 4.6 only:\nnaive saving, portfolio loss", fontsize=ANN, color=LOSS_TEXT, ha="center",
+    ax.text(0.24, 2.36, "Opus 4.6: naive says saving,\nportfolio says loss", fontsize=ANN, color=LOSS_TEXT, ha="center",
             va="center", linespacing=1.05)
     ax.plot([op["r_bar"]] * 2, [0, 2.5], color=mf.MUTED, lw=1.0, ls=(0, (4, 2)))
     ax.text(op["r_bar"] - 0.02, 2.44, f"naive break-even\n(Opus 4.6), $\\kappa$ = {op['r_bar']:.2f}", fontsize=ANN,
@@ -487,7 +487,7 @@ def power():
     a.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
     a.set_ylabel("Power")
     a.set_title("(a) True saving", loc="left")
-    for key, col, ls, mfc in [("fp_nominal", mf.MUTED, (0, (3, 1.6)), "white"), ("fp_calibrated", mf.INK2, "-", mf.INK2)]:
+    for key, col, ls, mfc in [("fp_nominal", mf.INK2, (0, (3, 1.6)), "white"), ("fp_calibrated", mf.INK2, "-", mf.INK2)]:
         v = np.array([r[key] for r in rows])
         b.errorbar(n, v, yerr=1.96 * np.sqrt(v * (1 - v) / reps), color=col, marker="o", ms=2.6, lw=1.1,
                    elinewidth=0.8, capsize=0, mfc=mfc, mew=0.7, ls=ls)
@@ -507,7 +507,7 @@ def power():
         mf.grid(ax)
     eff = [Line2D([], [], color=c, lw=1.4, marker=mk, ms=3.2, label=f"{d}%") for d, c, mk in EFF]
     cal = [Line2D([], [], color=mf.INK2, lw=1.4, label="calibrated"),
-           Line2D([], [], color=mf.MUTED, lw=0.9, ls=(0, (3, 1.6)), marker="o", ms=2.6, mfc="white", label="uncalibrated")]
+           Line2D([], [], color=mf.INK2, lw=1.1, ls=(0, (3, 1.6)), label="uncalibrated")]   # line style only: holds in (a) and (b)
     blank = lambda s: Line2D([], [], lw=0, label=s)
     handles = [blank("true saving:"), blank("test:"), eff[0], cal[0], eff[1], cal[1], eff[2], blank("")]
     leg = fig.legend(handles=handles, loc="outside upper center", ncol=4, fontsize=ANN, handlelength=1.6,
