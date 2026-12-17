@@ -21,7 +21,7 @@ Python 3.12; `pip install -r requirements.txt` (numpy, scipy, matplotlib; versio
 | Table S1, n = 10: percentile (2,000 resamples) 11.5% / 19.5%, BCa 11.7% / 18.4% | `python -I figures/bca_check.py` (stdout; no data needed) | 31 |
 | Calibrated power (Section 5, Fig. 8, Table S1) | `python -I figures/power_calibrated.py` → `figures/power_calibrated.json` | 20261122 |
 | Camera-ready additions: tasks without SWAA, cross-model trend, failure shares (Section 4.2, Table 3, Fig. 5, Table S3) | `python -I pilot/camera_ready_analysis.py` → `pilot/public_data/camera_ready.json` | 20261210 |
-| Main-text Figs. 2–8 and appendix Figs. 10–14 (formerly S1–S4; run last; draws from the saved results above; Fig. S2 is a fixed-seed simulation) | `python -I figures/camera_ready_figures.py` → `figures/cr_*.pdf` | 20261211 (Fig. S2), 5 (Fig. S3 bands) |
+| Main-text Figs. 2–8 and appendix Figs. 10–13 (formerly S1–S4; run last; draws from the saved results above; Fig. S2 is a fixed-seed simulation) | `python -I figures/camera_ready_figures.py` → `figures/cr_*.pdf` | 20261211 (Fig. S2), 5 (Fig. S3 bands) |
 | Fig. 1 (policy diagram), Fig. 9 (longitudinal design) | TikZ in the LaTeX source | — |
 
 Model-to-run mapping: model aliases are METR's `alias` field; per-task success p_i = mean of
