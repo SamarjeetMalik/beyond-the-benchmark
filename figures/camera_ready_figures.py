@@ -342,12 +342,12 @@ def failure_share():
         j = models.index(m)
         ax.scatter(x[j], yv[j], s=26, color=col, marker=MODEL_MK[m], edgecolor="white", linewidth=0.6, zorder=4)
     arrow = dict(arrowstyle="-", color=mf.INK2, lw=0.6, shrinkB=3)
-    for m, xy in [("o3 (Inspect)", (0.15, 0.88)), ("GPT-4o (Inspect)", (0.53, 0.80))]:
+    for m, xy in [("o3 (Inspect)", (0.15, 0.88)), ("GPT-4o (Inspect)", (0.59, 0.80))]:
         j = models.index(m)
         ax.annotate(short(m), (x[j], yv[j]), xytext=xy, fontsize=7.2, color=MODEL_COL[m], fontweight="bold",
                     ha="center", va="center", arrowprops=arrow)
     j = models.index("Claude Opus 4.6 (Inspect)")
-    ax.annotate("Claude Opus 4.6", (x[j], yv[j]), xytext=(0.085, 0.30), fontsize=7.2, color=OPUS_COL,
+    ax.annotate("Claude Opus 4.6", (x[j], yv[j]), xytext=(0.10, 0.73), fontsize=7.2, color=OPUS_COL,
                 fontweight="bold", ha="center", va="center", arrowprops=arrow, bbox=dict(fc="white", ec="none", pad=0.4))
     ax.text(0.645, 0.16, f"Opus 4.6 fails {x[j]:.0%} of tasks\nthat hold {yv[j]:.0%} of human hours", fontsize=7,
             color=OPUS_COL, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.5))
@@ -440,10 +440,10 @@ def breakeven():
                 transform_rotates_text=True, rotation_mode="anchor")
         kstar = 1 - pt["phi"]
         ax.plot(kstar, 1.0, MODEL_MK[m], ms=4.2, color=col, mec="white", mew=0.5, zorder=6)
-        left = m == "Claude Opus 4.6 (Inspect)"
-        ax.annotate(f"{kstar:.2f}", (kstar, 1.0), xytext=(-3 if left else 2, -4), textcoords="offset points",
-                    fontsize=ANN, color=col, ha="right" if left else "left", va="top", fontweight="bold",
-                    bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9), zorder=8)
+        off, ha, va = {"o3": ((2.5, 2.5), "left", "bottom"), "GPT-4o": ((0, -5), "center", "top")}.get(
+            lab, ((-3, -4), "right", "top"))                         # each label sits clear of every line
+        ax.annotate(f"{kstar:.2f}", (kstar, 1.0), xytext=off, textcoords="offset points",
+                    fontsize=ANN, color=col, ha=ha, va=va, fontweight="bold", zorder=8)
     ax.plot(0.2, 1.0, "o", ms=3.0, color=mf.INK, mec="white", mew=0.4, ls="", zorder=7)   # small dot, clear of o3's square at 0.22
     handles = [Line2D([], [], marker="o", ls="", ms=3.6, color=mf.INK, mec="white", mew=0.4,
                       label=r"illustrative point ($\kappa$ = 0.2, $\alpha$ = 1)"),
@@ -472,16 +472,15 @@ def power():
     EFF = [(10, "#6fa8ec", "v"), (20, SEQ[1], "o"), (30, SEQ[2], "^")]       # marker shape = effect size
     for d, col, mk in EFF:
         pn = np.array([r[f"power_nominal_{d}"] for r in rows]); pc = np.array([r[f"power_calibrated_{d}"] for r in rows])
-        a.plot(n, pn, color=col, lw=0.9, ls=(0, (3, 1.6)), marker=mk, ms=2.6, mfc="white", mew=0.7,
-               markevery=list(np.flatnonzero(pn < 0.95)))                    # no markers on the 100% plateau
-        a.plot(n, pc, color=col, marker=mk, ms=3.0, lw=1.4, markevery=list(np.flatnonzero(pc < 0.95)))
+        a.plot(n, pn, color=col, lw=0.9, ls=(0, (3, 1.6)), marker=mk, ms=2.6, mfc="white", mew=0.7)
+        a.plot(n, pc, color=col, marker=mk, ms=3.0, lw=1.4)
     a.axhline(0.8, color=mf.INK2, linestyle=":", linewidth=0.9)
     p20 = np.array([r["power_calibrated_20"] for r in rows])
     k = int(np.argmax(p20 >= 0.8))
     n80 = np.exp(np.interp(0.8, [p20[k - 1], p20[k]], np.log([n[k - 1], n[k]])))
     a.plot([n80, n80], [0, 0.8], color=SEQ[1], lw=0.7, ls=":")
-    a.plot(n80, 0.8, "*", ms=8.5, color=SEQ[2], mec="white", mew=0.6, zorder=6)     # interpolated, not a data point
-    a.text(n80 * 1.06, 0.03, "≈100", fontsize=ANN, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
+    a.plot(n80, 0.8, "*", ms=8.5, color=SEQ[1], mec="white", mew=0.6, zorder=6)     # interpolated, not a data point
+    a.text(n80 * 1.06, 0.03, "≈100", fontsize=ANN, color=SEQ[1], ha="left", va="bottom", fontweight="bold")
     a.set_ylim(0, 1.03)
     a.set_xlim(8, 480)
     a.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
