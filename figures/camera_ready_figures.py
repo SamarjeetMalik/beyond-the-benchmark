@@ -133,10 +133,10 @@ def ledger():
                 bbox=dict(fc="white", ec="none", pad=0.5))
     # the 48 h of AI attempts are identical in both scenarios: bracket them
     ax.plot([0.4, 0.4, 47.6, 47.6], [1.31, 1.36, 1.36, 1.31], color=mf.INK2, lw=0.7, clip_on=False)
-    ax.text(24, 1.385, "same 48 h of AI attempts in A and B, 6 of 8 accepted", ha="center", va="bottom", fontsize=6.6,
+    ax.text(24, 1.385, "same 48 h of AI attempts in A and B, 6 of 8 accepted", ha="center", va="bottom", fontsize=ANN,
             color=mf.INK2, bbox=dict(fc="white", ec="none", pad=0.4))
     ax.axvline(80, color=mf.INK2, linestyle="--", linewidth=0.8)
-    ax.text(78, 2.4, "human-only total", fontsize=6.8, color=mf.INK2, ha="right", va="bottom")
+    ax.text(78, 2.4, "human-only total", fontsize=ANN, color=mf.INK2, ha="right", va="bottom")
     ax.set_yticks([0, 1, 2])
     ax.set_yticklabels(["AI, scenario B\n(hard tasks fail)", "AI, scenario A\n(uniform costs)", "Human-only"],
                        color=mf.INK, fontsize=7.5)
@@ -151,11 +151,11 @@ def ledger():
         hand = [Patch(fc=mf.BLUE, ec="white", label="AI, accepted"),
                 Patch(fc=mf.BLUE, ec="#0d3b73", hatch="////", lw=0, label="AI, failed"),
                 Patch(fc=mf.ORANGE, ec="white", label="human fallback (unseen by naive metric)")]
-    fig.legend(handles=hand, ncol=3, loc="outside upper left", fontsize=6.8, handlelength=1.0, columnspacing=0.8,
+    fig.legend(handles=hand, ncol=3, loc="outside upper left", fontsize=ANN, handlelength=1.0, columnspacing=0.6,
                handletextpad=0.4)
     ax.annotate("Naive metric (A and B): 8 h per output vs 10 h by hand = “20% saving”",
                 xy=(0.012, 1.03), xycoords=("figure fraction", "axes fraction"), ha="left", va="bottom",
-                fontsize=6.8, color=mf.INK)
+                fontsize=ANN, color=mf.INK)
     save(fig, "cr_ledger.pdf")
 
 
@@ -175,16 +175,16 @@ def bias_map():
     ax.contour(X, Y, Z, levels=[0.0], colors="k", linewidths=2.0)
     # Direct contour labels: level L crosses x at y = c1 + (naive - L) / (1 - x).
     for L, x0 in [(-0.3, 0.6), (-0.2, 0.6), (-0.1, 0.6), (0.1, 0.45), (0.3, 0.37)]:
-        ax.text(x0, c1 + (naive - L) / (1 - x0), pct(L), fontsize=6.8, ha="center", va="center",
+        ax.text(x0, c1 + (naive - L) / (1 - x0), pct(L), fontsize=ANN, ha="center", va="center",
                 bbox=dict(fc="white", ec="none", pad=0.3))
     ax.contourf(X, Y, ((1 - X) * Y > 1).astype(float), levels=[0.5, 1.5], colors="none", hatches=["//"])
-    ax.text(0.305, 2.86, "infeasible:\nfailures > all hours", color=mf.INK2, fontsize=6.8, ha="left", va="center",
+    ax.text(0.305, 2.86, "infeasible:\nfailures > all hours", color=mf.INK2, fontsize=ANN, ha="left", va="center",
             linespacing=1.0, bbox=dict(fc="white", ec="none", pad=0.5))
     ax.annotate("break-even\n(NRTD = 0)", (0.33, c1 + naive / 0.67), xytext=(0.355, 2.22), fontsize=ANN,
                 ha="center", va="center", fontweight="bold", linespacing=1.0,
                 bbox=dict(fc="white", ec="none", pad=0.4), arrowprops=dict(arrowstyle="-", color="k", lw=0.7))
     ax.axhline(c1, color="k", lw=1.0)
-    ax.text(0.99, c1 - 0.035, "naive metric exact here (+20% contour)", fontsize=6.8, ha="right", va="top", color="k")
+    ax.text(0.99, c1 - 0.035, "naive metric exact here (+20% contour)", fontsize=ANN, ha="right", va="top", color="k")
     ax.text(0.92, 1.35, "net\nsaving", fontsize=7.5, ha="center", va="center", fontweight="bold", color="#1c5cab",
             linespacing=1.0)
     ax.text(0.645, 2.45, "net loss", fontsize=7.5, ha="center", va="center", fontweight="bold", color=LOSS_TEXT, bbox=BOX)
@@ -236,7 +236,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
                     ax.plot(1.0, yi + off, mk, ms=ms, mfc="white", mec=col, mew=0.9, zorder=3)
                     continue
                 if d["point"]["r_bar"] <= 0 or v is None or np.isnan(v):
-                    ax.text(ref, yi + off, "n/a ", fontsize=6.8, color=mf.INK2, ha="right", va="center",
+                    ax.text(ref, yi + off, "n/a ", fontsize=ANN, color=mf.INK2, ha="right", va="center",
                             style="italic")
                     continue
                 eb = ax.errorbar(v, yi + off, xerr=[[v - lo], [hi - v]], fmt=mk, ms=ms + (1.0 if mk == "P" else 0), color=col, ecolor=col,
@@ -245,7 +245,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
                     eb[2][0].set_linestyle(ls[0])
                     eb[2][0].set_linewidth(elw * 1.35)                  # dashed/dotted lines read lighter
         ax.axvline(ref, zorder=1, **REF)
-        ax.text(ref, -1.0, f" {reflab}", fontsize=6.8, color=mf.INK2, ha="left", va="center")
+        ax.text(ref, -1.0, f" {reflab}", fontsize=ANN, color=mf.INK2, ha="left", va="center")
         ax.set_xlabel(lab)
         ax.set_yticks(y)
         ax.set_ylim(-1.35, len(MODELS) - 0.4)
@@ -255,9 +255,9 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
         ax.set_yticklabels([short(m) for m in MODELS], fontsize=7, color=mf.INK)
         ax.tick_params(axis="y", pad=22)
         for yi, m in zip(y, MODELS):                               # aligned success-rate column
-            ax.text(-0.006, yi, f"{succ[m]:.0%}", transform=ax.get_yaxis_transform(), fontsize=6.8,
+            ax.text(-0.006, yi, f"{succ[m]:.0%}", transform=ax.get_yaxis_transform(), fontsize=ANN,
                     color=mf.INK2, ha="right", va="center")
-        ax.text(-0.006, len(MODELS) - 0.45, "success", transform=ax.get_yaxis_transform(), fontsize=6.5,
+        ax.text(-0.006, len(MODELS) - 0.45, "success", transform=ax.get_yaxis_transform(), fontsize=ANN,
                 color=mf.INK2, ha="right", va="bottom", style="italic")
     if a is not None:
         a.set_xlim(xmin_a, 1.0)
@@ -324,11 +324,11 @@ def failure_share():
     for k in (2, 3):
         ax.plot(g, k * g, color=mf.MUTED, lw=0.7, ls=":", zorder=1)
     ax.axhline(1.0, color=mf.INK2, lw=0.8, zorder=1)
-    ax.text(0.008, 1.012, r"$\phi$ = 100% (ceiling)", fontsize=6.8, color=mf.INK2, ha="left", va="bottom")
+    ax.text(0.008, 1.012, r"$\phi$ = 100% (ceiling)", fontsize=ANN, color=mf.INK2, ha="left", va="bottom")
     ax.text(0.50, 0.515, "failures of average cost", rotation=45, transform_rotates_text=True,
-            rotation_mode="anchor", fontsize=6.8, color=mf.INK2, ha="center", va="bottom")
+            rotation_mode="anchor", fontsize=ANN, color=mf.INK2, ha="center", va="bottom")
     for k in (2, 3):                                             # label each dotted line at its top end
-        ax.text(1.1 / k + 0.008, 1.065, f"{k}×", fontsize=6.8, color=mf.INK2, ha="left", va="center")
+        ax.text(1.1 / k + 0.008, 1.065, f"{k}×", fontsize=ANN, color=mf.INK2, ha="left", va="center")
     named = [models.index(m) for m in MODEL_COL]
     rest = [j for j in range(len(models)) if j not in named]
     ax.errorbar(x[rest], yv[rest], yerr=[(yv - yl)[rest], (yh - yv)[rest]], fmt="none", ecolor=mf.BLUE, alpha=0.4,
@@ -351,7 +351,7 @@ def failure_share():
                 fontweight="bold", ha="center", va="center", arrowprops=arrow, bbox=dict(fc="white", ec="none", pad=0.4))
     ax.text(0.645, 0.16, f"Opus 4.6 fails {x[j]:.0%} of tasks\nthat hold {yv[j]:.0%} of human hours", fontsize=7,
             color=OPUS_COL, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.5))
-    ax.text(0.645, 0.025, "blue: the other 17 models (some overlap)\nbars: 95% intervals", fontsize=6.8, color=mf.BLUE,
+    ax.text(0.645, 0.025, "blue: the other 17 models (some overlap)\nbars: 95% intervals", fontsize=ANN, color=mf.BLUE,
             ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.5))
     ax.set_xlim(0, 0.65)
     ax.set_ylim(0, 1.1)
@@ -365,7 +365,7 @@ def failure_share():
 
 
 # ------------------------------------------------------------------ Figure 6 and S1
-def _dumbbell(keep, name, w, h, label_diamonds=(), port_label="above", ddy=0.27, lab_dy=0.3):
+def _dumbbell(keep, name, w, h, label_diamonds=(), port_label="above", ddy=0.27, lab_dy=0.3, tri_ms=3.8):
     y = np.arange(len(keep))[::-1].astype(float)
     fig, ax = new(w, h)
     ax.axvspan(-0.25, 0, color=LOSS_FILL, alpha=0.22, lw=0)
@@ -377,17 +377,17 @@ def _dumbbell(keep, name, w, h, label_diamonds=(), port_label="above", ddy=0.27,
         ax.plot([pt, nv], [yi, yi], color="#cfcdc4", lw=1.0, zorder=1)          # thin connector
         ax.plot([lo, hi], [yi, yi], color=mf.BLUE, lw=1.8, zorder=2, solid_capstyle="butt")
         ax.plot(nv, yi, "o", mfc="white", mec=mf.MUTED, mew=1.3, ms=4.8, zorder=3)
-        ax.plot(d8, yi - ddy, "v", mfc="white", mec=mf.BLUE, mew=1.0, ms=3.8 if port_label == "above" else 4.5, zorder=4)
+        ax.plot(d8, yi - ddy, "v", mfc="white", mec=mf.BLUE, mew=1.0, ms=tri_ms if port_label == "above" else 4.5, zorder=4)
         ax.plot(pt, yi, "o", color=mf.BLUE, ms=5.0, mec="white", mew=0.5, zorder=5)
-        ax.text(nv + 0.045, yi, pct(nv), fontsize=6.8, color=mf.INK2, va="center")
+        ax.text(nv + 0.045, yi, pct(nv), fontsize=ANN, color=mf.INK2, va="center")
         if port_label == "above":
-            ax.text(pt + ((0.065 if pt >= 0 else -0.065) if abs(pt) < 0.08 else 0), yi + lab_dy, pct(pt), fontsize=6.8, color=mf.BLUE,
+            ax.text(pt + ((0.065 if pt >= 0 else -0.065) if abs(pt) < 0.08 else 0), yi + lab_dy, pct(pt), fontsize=ANN, color=mf.BLUE,
                     ha="center", va="center", fontweight="bold", zorder=6)
         else:
-            ax.text(lo - 0.03, yi, pct(pt), fontsize=6.8, color=mf.BLUE, ha="right", va="center", fontweight="bold",
+            ax.text(lo - 0.03, yi, pct(pt), fontsize=ANN, color=mf.BLUE, ha="right", va="center", fontweight="bold",
                     zorder=6, bbox=dict(fc="white", ec="none", pad=0.6))
         if m in label_diamonds:
-            ax.text(d8 + 0.03, yi - ddy - 0.02, pct(d8), fontsize=6.8, color=mf.BLUE, ha="left", va="center")
+            ax.text(d8 + 0.03, yi - ddy - 0.02, pct(d8), fontsize=ANN, color=mf.BLUE, ha="left", va="center")
     ax.axvline(0, **REF)
     ax.set_ylim(y[-1] - 0.6, y[0] + 0.8)
     ax.set_yticks(y)
@@ -400,8 +400,8 @@ def _dumbbell(keep, name, w, h, label_diamonds=(), port_label="above", ddy=0.27,
     handles = [Line2D([], [], marker="o", mfc="white", mec=mf.MUTED, mew=1.3, ls="", ms=4.5, label="naive"),
                Line2D([], [], marker="o", color=mf.BLUE, lw=1.8, ms=4.5, label="portfolio, 95% interval"),
                Line2D([], [], marker="v", mfc="white", mec=mf.BLUE, ls="", ms=4.0, label="portfolio, tasks < 8 h")]
-    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3, fontsize=6.8,
-              handletextpad=0.5, columnspacing=0.9)
+    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.42, 1.0), ncol=3, fontsize=ANN,
+              handletextpad=0.4, columnspacing=0.7)
     mf.grid(ax, "x")
     save(fig, name)
 
@@ -413,7 +413,7 @@ def dumbbell():
 
 
 def dumbbell_all():
-    _dumbbell(MODELS, "cr_S1_naive_vs_portfolio_all.pdf", 6.0, 5.2, ddy=0.2, lab_dy=0.34)
+    _dumbbell(MODELS, "cr_S1_naive_vs_portfolio_all.pdf", 6.0, 5.5, ddy=0.28, lab_dy=0.33, tri_ms=3.4)
 
 
 # ------------------------------------------------------------------ Figure 7
@@ -427,7 +427,7 @@ def breakeven():
     ax.text(0.24, 2.36, "Claude Opus 4.6 only:\nnaive saving, portfolio loss", fontsize=ANN, color=LOSS_TEXT, ha="center",
             va="center", linespacing=1.05)
     ax.plot([op["r_bar"]] * 2, [0, 2.5], color=mf.MUTED, lw=1.0, ls=(0, (4, 2)))
-    ax.text(op["r_bar"] - 0.02, 2.44, f"naive break-even\n(Opus 4.6), $\\kappa$ = {op['r_bar']:.2f}", fontsize=6.6,
+    ax.text(op["r_bar"] - 0.02, 2.44, f"naive break-even\n(Opus 4.6), $\\kappa$ = {op['r_bar']:.2f}", fontsize=ANN,
             color=mf.INK2, ha="right", va="top", linespacing=1.05)
     ax.axhline(1.0, color=mf.MUTED, lw=0.7, ls=":")
     for (m, lab), (kx, dy) in zip(show, [(0.33, 0.06), (0.10, 0.06), (0.30, -0.09)]):
@@ -442,20 +442,20 @@ def breakeven():
         ax.plot(kstar, 1.0, MODEL_MK[m], ms=4.2, color=col, mec="white", mew=0.5, zorder=6)
         left = m == "Claude Opus 4.6 (Inspect)"
         ax.annotate(f"{kstar:.2f}", (kstar, 1.0), xytext=(-3 if left else 2, -4), textcoords="offset points",
-                    fontsize=6.8, color=col, ha="right" if left else "left", va="top", fontweight="bold",
+                    fontsize=ANN, color=col, ha="right" if left else "left", va="top", fontweight="bold",
                     bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9), zorder=8)
-    ax.plot(0.2, 1.0, "o", ms=14, mfc="none", mec=mf.INK, mew=0.6, ls="", zorder=3)   # ring around, not on, the markers
-    handles = [Line2D([], [], marker="o", ls="", ms=7, mfc="none", mec=mf.INK, mew=1.3,
+    ax.plot(0.2, 1.0, "o", ms=3.0, color=mf.INK, mec="white", mew=0.4, ls="", zorder=7)   # small dot, clear of o3's square at 0.22
+    handles = [Line2D([], [], marker="o", ls="", ms=3.6, color=mf.INK, mec="white", mew=0.4,
                       label=r"illustrative point ($\kappa$ = 0.2, $\alpha$ = 1)"),
                tuple(Line2D([], [], marker=MODEL_MK[m], ls="", ms=4, color=MODEL_COL[m]) for m, _ in show)]
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 2.5)
     ax.set_xlabel(r"Oversight cost per AI attempt, $\kappa$ (share of by-hand time)")
     ax.set_ylabel("Fallback cost, $\\alpha$\n(share of by-hand time)")
-    ax.text(0.02, 0.04, "below a model's line: net saving", fontsize=6.8, color=mf.INK2, ha="left", va="bottom",
+    ax.text(0.02, 0.04, "below a model's line: net saving", fontsize=ANN, color=mf.INK2, ha="left", va="bottom",
             transform=ax.transAxes)
     labels = [r"illustrative point ($\kappa$ = 0.2, $\alpha$ = 1)", r"portfolio break-even, $\alpha$ = 1"]
-    fig.legend(handles=handles, labels=labels, loc="outside lower center", ncol=2, fontsize=6.8, handlelength=2.6,
+    fig.legend(handles=handles, labels=labels, loc="outside lower center", ncol=2, fontsize=ANN, handlelength=2.6,
                columnspacing=1.0, handletextpad=0.5, handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)})
     mf.grid(ax, "both")
     save(fig, "cr_breakeven.pdf")
@@ -481,7 +481,7 @@ def power():
     n80 = np.exp(np.interp(0.8, [p20[k - 1], p20[k]], np.log([n[k - 1], n[k]])))
     a.plot([n80, n80], [0, 0.8], color=SEQ[1], lw=0.7, ls=":")
     a.plot(n80, 0.8, "*", ms=8.5, color=SEQ[2], mec="white", mew=0.6, zorder=6)     # interpolated, not a data point
-    a.text(n80 * 1.06, 0.03, "≈100", fontsize=6.8, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
+    a.text(n80 * 1.06, 0.03, "≈100", fontsize=ANN, color=SEQ[2], ha="left", va="bottom", fontweight="bold")
     a.set_ylim(0, 1.03)
     a.set_xlim(8, 480)
     a.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
@@ -492,7 +492,7 @@ def power():
         b.errorbar(n, v, yerr=1.96 * np.sqrt(v * (1 - v) / reps), color=col, marker="o", ms=2.6, lw=1.1,
                    elinewidth=0.8, capsize=0, mfc=mfc, mew=0.7, ls=ls)
     b.axhline(0.025, color="k", linestyle=":", linewidth=0.9)
-    b.text(480, 0.004, "nominal 2.5%", fontsize=6.8, color="k", ha="right", va="bottom")
+    b.text(480, 0.004, "nominal 2.5%", fontsize=ANN, color="k", ha="right", va="bottom")
     b.set_ylim(0, 0.15)
     b.set_yticks([0, 0.05, 0.10, 0.15])
     b.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
@@ -510,7 +510,7 @@ def power():
            Line2D([], [], color=mf.MUTED, lw=0.9, ls=(0, (3, 1.6)), marker="o", ms=2.6, mfc="white", label="uncalibrated")]
     blank = lambda s: Line2D([], [], lw=0, label=s)
     handles = [blank("true saving:"), blank("test:"), eff[0], cal[0], eff[1], cal[1], eff[2], blank("")]
-    leg = fig.legend(handles=handles, loc="outside upper center", ncol=4, fontsize=6.8, handlelength=1.6,
+    leg = fig.legend(handles=handles, loc="outside upper center", ncol=4, fontsize=ANN, handlelength=1.6,
                      columnspacing=0.6, handletextpad=0.3)
     for txt in leg.get_texts()[:2]:                                   # row titles: no handle, bold
         txt.set_fontweight("bold"); txt.set_color(mf.INK2)
@@ -549,9 +549,9 @@ def correlation_sim(reps=10000, seed=20261211):
     hs, ls_ = ax.get_legend_handles_labels()
     order = [ls_.index(s) for s in ("0.5 (mean)", "0.75 (mean)", "0.9 (mean)", "5–95% band (S/n = 0.75)")]
     ax.legend([hs[k] for k in order], [ls_[k] for k in order], title=r"AI acceptance $S/n$", loc="lower left",
-              fontsize=6.8, title_fontsize=6.8)
+              fontsize=ANN, title_fontsize=ANN)
     ax.axhline(naive, color=mf.MUTED, linestyle=":", linewidth=1.1)
-    ax.text(0.92, naive + 0.012, "reported (naive) NRTD, fixed at +20%", fontsize=6.8, color=mf.INK2, ha="right")
+    ax.text(0.92, naive + 0.012, "reported (naive) NRTD, fixed at +20%", fontsize=ANN, color=mf.INK2, ha="right")
     ax.axhline(0, color=mf.INK2, linewidth=0.8)
     ax.axvline(0, color=mf.GRID, linewidth=0.8)
     ax.text(0.012, ax.get_ylim()[1] - 0.008, r"$\rho_{\mathrm{latent}}$ = 0: Corollary 2", fontsize=8.5, color=mf.INK2, ha="left", va="top",
@@ -593,12 +593,12 @@ def success_by_length(boot=2000, seed=5):
             ax.plot(xs[k], rates[k], mk, ms=3.8, color=col, mfc="white" if degen[k] else col, mew=1.0, clip_on=False,
                     zorder=5)
         counts = ns
-    ax.text(last + 0.05, 0.99, "only\n5 tasks", fontsize=6.6, color=mf.INK2, ha="center", va="top", linespacing=1.05)
-    ax.annotate("o3 0/5", (last, 0.0), xytext=(last + 0.28, 0.36), fontsize=6.8, color=MODEL_COL["o3 (Inspect)"],
+    ax.text(last + 0.05, 0.99, "only\n5 tasks", fontsize=ANN, color=mf.INK2, ha="center", va="top", linespacing=1.05)
+    ax.annotate("o3 0/5", (last, 0.0), xytext=(last + 0.28, 0.36), fontsize=ANN, color=MODEL_COL["o3 (Inspect)"],
                 ha="center", va="center", fontweight="bold", bbox=dict(fc="white", ec="none", pad=0.6), zorder=7,
                 arrowprops=dict(arrowstyle="-", color=MODEL_COL["o3 (Inspect)"], lw=0.6, shrinkB=3))
     ax.set_xticks(range(len(names)))
-    ax.set_xticklabels([f"{nm}\n({c})" for nm, c in zip(names, counts)], fontsize=6.8)
+    ax.set_xticklabels([f"{nm}\n({c})" for nm, c in zip(names, counts)], fontsize=ANN)
     ax.set_xlim(-0.35, len(names) - 0.4)
     ax.set_ylim(-0.02, 1.02)
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
