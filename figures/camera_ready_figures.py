@@ -195,7 +195,6 @@ def bias_map():
                     fontsize=7.5, fontweight="bold", bbox=dict(fc="white", ec="none", pad=0.6), zorder=7)
     ax.set_xlabel(r"AI acceptance rate $S/n$")
     ax.set_ylabel("Human cost of a failed task / average task")
-    ax.set_title("Every point has the same naive saving, +20%", loc="left", fontsize=8)
     cb = fig.colorbar(cf, ax=ax, pad=0.02, ticks=levels)
     cb.ax.set_yticklabels([pct(l) if abs(l) > 1e-9 else "0%" for l in levels])
     cb.set_label("Portfolio NRTD (true saving)", color=mf.INK2)
@@ -245,7 +244,7 @@ def _forest(series, name, title_a, height, xmax=5.5, stacked=False, ms=3.6, elw=
                 if ls:
                     eb[2][0].set_linestyle(ls[0])
                     eb[2][0].set_linewidth(elw * 1.35)                  # dashed/dotted lines read lighter
-        ax.axvline(ref, **REF)
+        ax.axvline(ref, zorder=1, **REF)
         ax.text(ref, -1.0, f" {reflab}", fontsize=6.8, color=mf.INK2, ha="left", va="center")
         ax.set_xlabel(lab)
         ax.set_yticks(y)
@@ -350,10 +349,10 @@ def failure_share():
     j = models.index("Claude Opus 4.6 (Inspect)")
     ax.annotate("Claude Opus 4.6", (x[j], yv[j]), xytext=(0.085, 0.30), fontsize=7.2, color=OPUS_COL,
                 fontweight="bold", ha="center", va="center", arrowprops=arrow, bbox=dict(fc="white", ec="none", pad=0.4))
-    ax.text(0.30, 0.13, f"Opus 4.6 fails {x[j]:.0%} of tasks\nthat hold {yv[j]:.0%} of human hours", fontsize=7,
-            color=OPUS_COL, ha="left", va="center", bbox=dict(fc="white", ec="none", pad=0.5))
-    ax.text(0.645, 0.075, "blue: other 17 models (some overlap); bars: 95% intervals", fontsize=6.8, color=mf.BLUE, ha="right",
-            va="bottom")
+    ax.text(0.645, 0.16, f"Opus 4.6 fails {x[j]:.0%} of tasks\nthat hold {yv[j]:.0%} of human hours", fontsize=7,
+            color=OPUS_COL, ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.5))
+    ax.text(0.645, 0.025, "blue: the other 17 models (some overlap)\nbars: 95% intervals", fontsize=6.8, color=mf.BLUE,
+            ha="right", va="bottom", bbox=dict(fc="white", ec="none", pad=0.5))
     ax.set_xlim(0, 0.65)
     ax.set_ylim(0, 1.1)
     ax.set_yticks(np.arange(0, 1.01, 0.2))
@@ -414,7 +413,7 @@ def dumbbell():
 
 
 def dumbbell_all():
-    _dumbbell(MODELS, "cr_S1_naive_vs_portfolio_all.pdf", 4.8, 5.2, ddy=0.2, lab_dy=0.34)
+    _dumbbell(MODELS, "cr_S1_naive_vs_portfolio_all.pdf", 6.0, 5.2, ddy=0.2, lab_dy=0.34)
 
 
 # ------------------------------------------------------------------ Figure 7
@@ -445,7 +444,7 @@ def breakeven():
         ax.annotate(f"{kstar:.2f}", (kstar, 1.0), xytext=(-3 if left else 2, -4), textcoords="offset points",
                     fontsize=6.8, color=col, ha="right" if left else "left", va="top", fontweight="bold",
                     bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9), zorder=8)
-    ax.plot(0.2, 1.0, "o", ms=10, mfc="none", mec=mf.INK, mew=0.75, zorder=4)
+    ax.plot(0.2, 1.0, "o", ms=14, mfc="none", mec=mf.INK, mew=0.6, ls="", zorder=3)   # ring around, not on, the markers
     handles = [Line2D([], [], marker="o", ls="", ms=7, mfc="none", mec=mf.INK, mew=1.3,
                       label=r"illustrative point ($\kappa$ = 0.2, $\alpha$ = 1)"),
                tuple(Line2D([], [], marker=MODEL_MK[m], ls="", ms=4, color=MODEL_COL[m]) for m, _ in show)]
@@ -507,8 +506,8 @@ def power():
         ax.set_xlabel("Matched tasks")
         mf.grid(ax)
     eff = [Line2D([], [], color=c, lw=1.4, marker=mk, ms=3.2, label=f"{d}%") for d, c, mk in EFF]
-    cal = [Line2D([], [], color=mf.INK2, lw=1.4, label="calibrated (solid)"),
-           Line2D([], [], color=mf.MUTED, lw=0.9, ls=(0, (3, 1.6)), marker="o", ms=2.6, mfc="white", label="uncalibrated (dashed)")]
+    cal = [Line2D([], [], color=mf.INK2, lw=1.4, label="calibrated"),
+           Line2D([], [], color=mf.MUTED, lw=0.9, ls=(0, (3, 1.6)), marker="o", ms=2.6, mfc="white", label="uncalibrated")]
     blank = lambda s: Line2D([], [], lw=0, label=s)
     handles = [blank("true saving:"), blank("test:"), eff[0], cal[0], eff[1], cal[1], eff[2], blank("")]
     leg = fig.legend(handles=handles, loc="outside upper center", ncol=4, fontsize=6.8, handlelength=1.6,
@@ -543,7 +542,7 @@ def correlation_sim(reps=10000, seed=20261211):
             mean.append(port.mean()); lo.append(np.percentile(port, 5)); hi.append(np.percentile(port, 95))
         if r == 0.75:
             ax.fill_between(rhos, lo, hi, color="#d6d4cc", alpha=0.55, lw=0, label="5–95% band (S/n = 0.75)")
-            ax.plot(rhos, lo, color=mf.MUTED, lw=0.6, ls="--"); ax.plot(rhos, hi, color=mf.MUTED, lw=0.6, ls="--")
+            ax.plot(rhos, lo, color=mf.MUTED, lw=0.4); ax.plot(rhos, hi, color=mf.MUTED, lw=0.4)
         ax.plot(rhos, mean, color=col, lw=1.7, ls=lsty, path_effects=[pe.Stroke(linewidth=3.2, foreground="white"), pe.Normal()],
                 label=f"{r} (mean)")
         out[r] = mean[int(np.argmin(np.abs(rhos)))]
